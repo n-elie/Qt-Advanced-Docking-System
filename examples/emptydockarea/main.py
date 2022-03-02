@@ -6,7 +6,6 @@ from qtpy.QtCore import Qt, QSignalBlocker
 from qtpy.QtWidgets import (QApplication, QMainWindow, QLabel, QComboBox, QTableWidget,
                              QAction, QWidgetAction, QSizePolicy, QInputDialog)
 from qtpy.QtGui import QCloseEvent
-
 try:
     from PySide2Ads import QtAds
 except ImportError:

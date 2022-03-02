@@ -11,7 +11,7 @@ from qtpy.QtWidgets import (QApplication, QLabel, QCalendarWidget, QFrame, QTree
 try:
     from PySide2Ads import QtAds
 except ImportError:
-    from PyQt5Ads import QtAds
+    from PyQtAds import QtAds
 
 UI_FILE = os.path.join(os.path.dirname(__file__), 'mainwindow.ui')
 MainWindowUI, MainWindowBase = uic.loadUiType(UI_FILE)

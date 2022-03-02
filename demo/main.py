@@ -25,7 +25,7 @@ else:
 try:
     from PySide2Ads import QtAds
 except ImportError:
-    from PyQt5Ads import QtAds
+    from PyQtAds import QtAds
 
 import rc  # pyrcc5 demo.qrc -o rc.py
 from status_dialog import CStatusDialog
@@ -158,9 +158,6 @@ class MainWindow(MainWindowUI, MainWindowBase):
         # uncomment if you would like to enable an equal distribution of the
         # available size of a splitter to all contained dock widgets
         # QtAds.CDockManager.setConfigFlag(QtAds.CDockManager.EqualSplitOnInsertion, True)
-        
-        # uncomment if you would like to close tabs with the middle mouse button, web browser style
-        QtAds.CDockManager.setConfigFlag(QtAds.CDockManager.MiddleMouseButtonClosesTab, True)
 
         # Now create the dock manager and its content
         self.dock_manager = QtAds.CDockManager(self)
@@ -211,13 +208,13 @@ class MainWindow(MainWindowUI, MainWindowBase):
         # Test custom factory - we inject a help button into the title bar
         QtAds.CDockComponentsFactory.setFactory(CCustomComponentsFactory())
         top_dock_area = self.dock_manager.addDockWidget(QtAds.TopDockWidgetArea, file_system_widget)
-        # # Uncomment the next line if you would like to test the
-        # # HideSingleWidgetTitleBar functionality
-        # # top_dock_area.setDockAreaFlag(QtAds.CDockAreaWidget.HideSingleWidgetTitleBar, True)
-        # QtAds.CDockComponentsFactory.resetDefaultFactory()
+        # Uncomment the next line if you would like to test the
+        # HideSingleWidgetTitleBar functionality
+        # top_dock_area.setDockAreaFlag(QtAds.CDockAreaWidget.HideSingleWidgetTitleBar, True)
+        QtAds.CDockComponentsFactory.resetDefaultFactory()
 
-        # # We create a calendar widget and clear all flags to prevent the dock area
-        # # from closing
+        # We create a calendar widget and clear all flags to prevent the dock area
+        # from closing
         dock_widget = self.create_calendar_dock_widget()
         dock_widget.setTabToolTip("Tab ToolTip\nHodie est dies magna")
         dock_area = self.dock_manager.addDockWidget(QtAds.CenterDockWidgetArea, dock_widget, top_dock_area)
