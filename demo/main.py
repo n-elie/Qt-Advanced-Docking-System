@@ -3,26 +3,29 @@ import logging
 import os
 import sys
 
-from PyQt5 import uic
-from PyQt5.QtCore import (QCoreApplication, QDir, Qt, QSettings, QSignalBlocker,
+from qtpy import uic
+from qtpy.QtCore import (QCoreApplication, QDir, Qt, QSettings, QSignalBlocker,
                           QRect, QPoint, qDebug, qInstallMessageHandler,
                           QtDebugMsg, QtInfoMsg, QtWarningMsg,
                           QtCriticalMsg, QtFatalMsg, QSize)
-from PyQt5.QtGui import (QGuiApplication, QIcon, QCloseEvent)
-from PyQt5.QtWidgets import (QCalendarWidget, QFileSystemModel, QFrame, QLabel,
+from qtpy.QtGui import (QGuiApplication, QIcon, QCloseEvent)
+from qtpy.QtWidgets import (QCalendarWidget, QFileSystemModel, QFrame, QLabel,
                              QMenu, QTreeView, QAction, QWidgetAction,
                              QComboBox, QStyle, QSizePolicy, QInputDialog, QMenu,
                              QToolButton, QWidget, QPlainTextEdit,
                              QTableWidget, QTableWidgetItem, QApplication,
                              QMessageBox)
 try:
-    from PyQt5.QAxContainer import QAxWidget
+    from qtpy.QAxContainer import QAxWidget
 except ImportError:
     ACTIVEX_AVAILABLE = False
 else:
     ACTIVEX_AVAILABLE = True
 
-from PyQtAds import QtAds
+try:
+    from PySide2Ads import QtAds
+except ImportError:
+    from PyQt5Ads import QtAds
 
 import rc  # pyrcc5 demo.qrc -o rc.py
 from status_dialog import CStatusDialog
@@ -155,6 +158,9 @@ class MainWindow(MainWindowUI, MainWindowBase):
         # uncomment if you would like to enable an equal distribution of the
         # available size of a splitter to all contained dock widgets
         # QtAds.CDockManager.setConfigFlag(QtAds.CDockManager.EqualSplitOnInsertion, True)
+        
+        # uncomment if you would like to close tabs with the middle mouse button, web browser style
+        QtAds.CDockManager.setConfigFlag(QtAds.CDockManager.MiddleMouseButtonClosesTab, True)
 
         # Now create the dock manager and its content
         self.dock_manager = QtAds.CDockManager(self)
@@ -205,13 +211,13 @@ class MainWindow(MainWindowUI, MainWindowBase):
         # Test custom factory - we inject a help button into the title bar
         QtAds.CDockComponentsFactory.setFactory(CCustomComponentsFactory())
         top_dock_area = self.dock_manager.addDockWidget(QtAds.TopDockWidgetArea, file_system_widget)
-        # Uncomment the next line if you would like to test the
-        # HideSingleWidgetTitleBar functionality
-        # top_dock_area.setDockAreaFlag(QtAds.CDockAreaWidget.HideSingleWidgetTitleBar, True)
-        QtAds.CDockComponentsFactory.resetDefaultFactory()
+        # # Uncomment the next line if you would like to test the
+        # # HideSingleWidgetTitleBar functionality
+        # # top_dock_area.setDockAreaFlag(QtAds.CDockAreaWidget.HideSingleWidgetTitleBar, True)
+        # QtAds.CDockComponentsFactory.resetDefaultFactory()
 
-        # We create a calendar widget and clear all flags to prevent the dock area
-        # from closing
+        # # We create a calendar widget and clear all flags to prevent the dock area
+        # # from closing
         dock_widget = self.create_calendar_dock_widget()
         dock_widget.setTabToolTip("Tab ToolTip\nHodie est dies magna")
         dock_area = self.dock_manager.addDockWidget(QtAds.CenterDockWidgetArea, dock_widget, top_dock_area)

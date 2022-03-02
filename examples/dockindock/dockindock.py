@@ -1,9 +1,13 @@
 import sys
 
-from PyQt5.QtWidgets import (QApplication, QWidget, QVBoxLayout, QMessageBox,
+from qtpy.QtWidgets import (QApplication, QWidget, QVBoxLayout, QMessageBox,
                              QInputDialog, QMenu, QLineEdit)
-from PyQt5.QtGui import QIcon
-from PyQtAds import QtAds
+from qtpy.QtGui import QIcon
+
+try:
+    from PySide2Ads import QtAds
+except ImportError:
+    from PyQtAds import QtAds
 
 from dockindockmanager import DockInDockManager
 from perspectiveactions import LoadPerspectiveAction, RemovePerspectiveAction

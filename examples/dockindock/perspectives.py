@@ -3,8 +3,12 @@ import tempfile
 import shutil
 import atexit
 
-from PyQt5.QtCore import pyqtSignal, QSettings, QObject
-from PyQtAds import QtAds
+from qtpy.QtCore import Signal, QSettings, QObject
+
+try:
+    from PySide2Ads import QtAds
+except ImportError:
+    from PyQtAds import QtAds
 
 from dockindockmanager import DockInDockManager
 from dockindock import DockInDockWidget
@@ -12,10 +16,10 @@ from dockindock import DockInDockWidget
 GROUP_PREFIX = "Group"
 
 def findWidget(name, managers: 'list[DockInDockManager]') -> QtAds.CDockWidget:
-        for mgr in managers:
-            widget = mgr.findDockWidget(name)
-            if widget:
-                return widget
+    for mgr in managers:
+        widget = mgr.findDockWidget(name)
+        if widget:
+            return widget
 
 
 class PerspectiveInfo:
@@ -29,9 +33,9 @@ class PerspectiveInfo:
 
 
 class PerspectivesManager(QObject):
-    perspectivesListChanged = pyqtSignal()
-    openingPerspective = pyqtSignal()
-    openedPerspective = pyqtSignal()
+    perspectivesListChanged = Signal()
+    openingPerspective = Signal()
+    openedPerspective = Signal()
 
     def __init__(self, perspectives_folder):
         super().__init__()
@@ -65,7 +69,7 @@ class PerspectivesManager(QObject):
             
         self.perspectivesListChanged.emit()
                 
-    def openPerspective(name: str, widget: DockInDockWidget) -> None:
+    def openPerspective(self, name: str, widget: DockInDockWidget) -> None:
         assert widget.getTopLevelDockWidget() == widget
         
         if self.__perspectives_folder:
@@ -77,14 +81,14 @@ class PerspectivesManager(QObject):
                     for group in self.__perspectives[name].groups.keys():
                         found = False
                         for curgroup in cur_groups:
-                            if curgroup.getPerspectiveGroupName() == group:
+                            if curgroup.getPersistGroupName() == group:
                                 found = True
                                 break
                         if not found:
                             group = DockInDockManager.getGroupNameFromPersistGroupName(group)
                             
-                        # restore group in file but not in GUI yet
-                        widget.createGroup(group, None)
+                            # restore group in file but not in GUI yet
+                            widget.createGroup(group, None)
                         
                     cur_groups = widget.getManager().allManagers(False, True)
                     for curgroup in cur_groups:
@@ -92,19 +96,19 @@ class PerspectivesManager(QObject):
                             widget.destroyGroup(curgroup.parent())
                             
                 managers = widget.getManager().allManagers(True, True)
-                for group in self.__perspectives[name].groups().keys():
+                for group in self.__perspectives[name].groups.keys():
                     for mgr in managers:
                         if mgr.getPersistGroupName() == group:
                             for widget_name in self.__perspectives[name].groups[group]:
-                                widget = findWidget(widget_name, [mgr])
-                                if widget:
+                                w = findWidget(widget_name, [mgr])
+                                if w:
                                     pass # OK, widget is already in the good manager!
                                 else:
-                                    widget = findWidget(widget_name, managers)
-                                    if widget:
+                                    w = findWidget(widget_name, managers)
+                                    if w:
                                         # move dock widget in the same group as it used to be when perspective was saved
                                         # this guarantee load/open perspectives will work smartly
-                                        MoveDockWidgetAction.move(widget, mgr)
+                                        MoveDockWidgetAction.move(w, mgr)
                                         
                  # internally load perspectives from QSettings
                 widget.getManager().loadPerspectivesRec(self.__perspectives[name].settings)
@@ -113,7 +117,7 @@ class PerspectivesManager(QObject):
                 # remove internal perspectives
                 widget.getManager().removePerspectives(widget.getManager().perspectiveNames())
 
-                self.openedPerspective().emit()
+                self.openedPerspective.emit()
         else:
             assert False
             

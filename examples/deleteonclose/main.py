@@ -1,11 +1,14 @@
 import sys
 
-from PyQtAds import QtAds
-from PyQt5.QtGui import QCloseEvent
-from PyQt5.QtCore import (qDebug, pyqtSlot, QObject, pyqtSignal)
-from PyQt5.QtWidgets import (QMainWindow, QAction, QTextEdit, QApplication,
-                             QMenuBar)
+from qtpy.QtGui import QCloseEvent
+from qtpy.QtCore import (qDebug, QObject)
+from qtpy.QtWidgets import (QMainWindow, QAction, QTextEdit, QApplication,
+                             QMenuBar, QWidget)
 
+try:
+    from PySide2Ads import QtAds
+except ImportError:
+    from PyQt5Ads import QtAds
 
 class MainWindow(QMainWindow):
     dock_manager = None
@@ -42,7 +45,7 @@ if __name__ == '__main__':
         
     dock_manager.focusedDockWidgetChanged.connect(on_focused_dock_widget_changed)
     
-    action = QAction("New Delete On Close", w)
+    action = QAction("New Delete Dock Widget On Close", w)
     w.menuBar().addAction(action)
     
     i = 0
@@ -57,9 +60,33 @@ if __name__ == '__main__':
         qDebug("doc dock widget created! {} {}".format(dw, area))
     action.triggered.connect(on_action_triggered)
     
+    dw = QtAds.CDockWidget("test {} [DeleteContentOnClose]".format(i), w)
+    i += 1
+    editor = QTextEdit("recreated lorem ipsum......", dw)
+    dw.setWidget(editor)
+    dw.setFeature(QtAds.CDockWidget.DeleteContentOnClose, True)
+    times_recreated = 0
+    def widget_factory_func(dw: QWidget):
+        global times_recreated
+        times_recreated += 1
+        print("******************** yeah ! ****************")
+        return QTextEdit("recreated lorem ipsum... times {}".format(times_recreated), dw)
+    dw.setWidgetFactory(widget_factory_func)
+    
+    area = dock_manager.addDockWidgetTab(QtAds.CenterDockWidgetArea, dw)
+    qDebug("DeleteContentOnClose dock widget created! {} {}".format(dw, area))
+    
+    action = QAction("Toggle [DeleteContentOnClose]", w)
+    w.menuBar().addAction(action)
+    
+    def on_action2_triggered():
+        dw.toggleView(dw.isClosed())
+        qDebug("dock widget {}! contents widget {}!".format("closed" if dw.isClosed() else "open", "created" if dw.widget() else "deleted"))
+    action.triggered.connect(on_action2_triggered)
+    
     action = QAction("New", w)
     w.menuBar().addAction(action)
-    def on_action2_triggered():
+    def on_action3_triggered():
         global i
         dw = QtAds.CDockWidget("test {:d}".format(i))
         i += 1

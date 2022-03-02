@@ -1,12 +1,16 @@
 import sys
 import os
 
-from PyQt5 import uic
-from PyQt5.QtCore import Qt, QSignalBlocker
-from PyQt5.QtWidgets import (QApplication, QMainWindow, QLabel, QComboBox, QTableWidget,
+from qtpy import uic
+from qtpy.QtCore import Qt, QSignalBlocker
+from qtpy.QtWidgets import (QApplication, QMainWindow, QLabel, QComboBox, QTableWidget,
                              QAction, QWidgetAction, QSizePolicy, QInputDialog)
-from PyQt5.QtGui import QCloseEvent
-from PyQtAds import QtAds
+from qtpy.QtGui import QCloseEvent
+
+try:
+    from PySide2Ads import QtAds
+except ImportError:
+    from PyQtAds import QtAds
 
     
 UI_FILE = os.path.join(os.path.dirname(__file__), 'mainwindow.ui')

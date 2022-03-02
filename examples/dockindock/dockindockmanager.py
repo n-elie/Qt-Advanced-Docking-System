@@ -1,7 +1,10 @@
-from PyQt5.QtWidgets import QAction, QMenu, QInputDialog, QLineEdit
-from PyQt5.QtCore import QSettings
+from qtpy.QtWidgets import QAction, QMenu, QInputDialog, QLineEdit
+from qtpy.QtCore import QSettings
 
-from PyQtAds import QtAds
+try:
+    from PySide2Ads import QtAds
+except ImportError:
+    from PyQtAds import QtAds
 
 CHILD_PREFIX = "Child-"
 
